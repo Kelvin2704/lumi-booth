@@ -1,0 +1,19 @@
+{
+  "name": "LUMI BOOTH — Studio Photobooth Online",
+  "short_name": "LUMI BOOTH",
+  "description": "Ứng dụng photobooth phong cách Hàn Quốc & Gen Z: khám phá phong cách, chọn số lượng ảnh, chọn frame cá tính và tải ảnh chất lượng cao.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF4EB",
+  "theme_color": "#D94E2A",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

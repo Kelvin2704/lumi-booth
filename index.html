@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LUMI BOOTH — Photobooth Online</title>
+  <meta name="description" content="Chụp ảnh photobooth kiểu Hàn Quốc ngay trên trình duyệt: chọn số lượng ảnh, chọn frame và tải ảnh về máy." />
+  <meta name="theme-color" content="#D94E2A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <a href="#explore" id="brand-home-link" class="brand" aria-label="LUMI BOOTH">
+          <span class="brand-mark" aria-hidden="true">
+            <span class="brand-lens"></span>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">LUMI BOOTH</span>
+            <span class="brand-sub">PHOTOBOOTH</span>
+          </span>
+        </a>
+
+        <nav class="step-nav" aria-label="Điều hướng">
+          <button type="button" class="step-tab is-active" data-view="explore" id="nav-explore">
+            <span>Phong cách</span>
+          </button>
+          <button type="button" class="step-tab" data-view="setup" id="nav-setup">
+            <span class="step-index">1</span>
+            <span>Chọn khung</span>
+          </button>
+          <button type="button" class="step-tab" data-view="shoot" id="nav-shoot">
+            <span class="step-index">2</span>
+            <span>Chụp ảnh</span>
+          </button>
+          <button type="button" class="step-tab" data-view="result" id="nav-result" disabled>
+            <span class="step-index">3</span>
+            <span>Tải ảnh</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn-primary btn-sm" id="quick-start-btn">
+            Chụp ngay
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-content" id="main-content">
+
+      <!-- VIEW 1: EXPLORE PHOTOBOOTH STYLES -->
+      <section id="view-explore" class="view is-active" aria-labelledby="hero-title">
+        <div class="hero">
+          <div class="hero-copy">
+            <h1 id="hero-title">Chụp photobooth kiểu Hàn, tải ảnh ngay trên web.</h1>
+            <p class="hero-lead">
+              Chọn số lượng ảnh, chọn frame bạn thích, bật máy ảnh lên tạo dáng và lưu ảnh về máy chỉ trong vài giây.
+            </p>
+            <div class="hero-cta-row">
+              <button type="button" class="btn-primary btn-lg" id="hero-start-booth">
+                Bắt đầu chụp
+                <span aria-hidden="true">→</span>
+              </button>
+              <a href="#styles-heading" class="btn-secondary btn-lg">
+                Xem các phong cách
+              </a>
+            </div>
+            <dl class="hero-stats" aria-label="Tóm tắt tính năng">
+              <div>
+                <dt>1 – 6 ảnh</dt>
+                <dd>Dải dọc 1×4, lưới 2×2, 2×3</dd>
+              </div>
+              <div>
+                <dt>12 mẫu frame</dt>
+                <dd>Pastel, tối giản, Y2K, 35mm, báo in</dd>
+              </div>
+              <div>
+                <dt>Tải PNG nét</dt>
+                <dd>Hỗ trợ xuất 2 dải song song</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="hero-showcase" aria-label="Mẫu ảnh photobooth">
+            <div class="hero-strip-stage">
+              <div class="strip-float strip-back" id="hero-strip-left"></div>
+              <div class="strip-float strip-front" id="hero-strip-main"></div>
+              <div class="strip-float strip-right" id="hero-strip-right"></div>
+            </div>
+          </div>
+        </div>
+
+        <section class="styles-section" aria-labelledby="styles-heading">
+          <div class="section-header">
+            <h2 id="styles-heading">6 phong cách photobooth được yêu thích</h2>
+            <p class="section-note">Chọn một kiểu để dùng sẵn khung và màu tương ứng.</p>
+          </div>
+
+          <div class="styles-grid" id="styles-grid"></div>
+        </section>
+      </section>
+
+      <!-- VIEW 2: SETUP (SHOT COUNT + FRAME + FILTER) -->
+      <section id="view-setup" class="view" aria-labelledby="setup-heading">
+        <div class="workspace-grid">
+          <div class="controls-column">
+            <div class="panel-header">
+              <h2 id="setup-heading">Chọn số lượng &amp; khung ảnh</h2>
+            </div>
+
+            <!-- Shot Count -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <h3>Số lượng ảnh</h3>
+                <span class="mono-badge" id="selected-layout-badge">4 ẢNH · 1×4</span>
+              </div>
+              <div class="layout-grid" id="layout-options" role="radiogroup" aria-label="Chọn số lượng ảnh"></div>
+            </div>
+
+            <!-- Frame Picker -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <h3>Chọn frame</h3>
+                <div class="category-pills" id="frame-category-pills" role="tablist" aria-label="Danh mục frame">
+                  <button type="button" class="pill is-active" data-cat="all">Tất cả</button>
+                  <button type="button" class="pill" data-cat="pastel">Pastel</button>
+                  <button type="button" class="pill" data-cat="minimal">Tối giản</button>
+                  <button type="button" class="pill" data-cat="y2k">Y2K</button>
+                  <button type="button" class="pill" data-cat="retro">35mm</button>
+                  <button type="button" class="pill" data-cat="editorial">Báo in</button>
+                </div>
+              </div>
+              <div class="frame-grid" id="frame-options" role="radiogroup" aria-label="Chọn frame ảnh"></div>
+            </div>
+
+            <!-- Filter & Caption -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <h3>Màu ảnh &amp; chữ trên khung</h3>
+              </div>
+              <div class="filter-strip" id="setup-filter-options" role="radiogroup" aria-label="Chọn màu ảnh"></div>
+
+              <div class="customizer-row">
+                <label class="input-field" for="setup-caption-input">
+                  <span>Chữ trên khung</span>
+                  <input
+                    type="text"
+                    id="setup-caption-input"
+                    maxlength="28"
+                    placeholder="LUMI BOOTH"
+                    autocomplete="off"
+                  />
+                </label>
+
+                <label class="toggle-field" for="setup-date-toggle">
+                  <input type="checkbox" id="setup-date-toggle" checked />
+                  <span>Ngày chụp</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="action-bar-inline">
+              <button type="button" class="btn-secondary" id="back-to-explore-btn">
+                ← Quay lại
+              </button>
+              <button type="button" class="btn-primary btn-lg" id="proceed-to-shoot-btn">
+                Mở máy ảnh &amp; chụp →
+              </button>
+            </div>
+          </div>
+
+          <!-- Sticky Live Preview -->
+          <aside class="preview-column" aria-label="Xem trước khung ảnh">
+            <div class="preview-card">
+              <div class="preview-card-head">
+                <span class="mono-label">XEM TRƯỚC</span>
+                <span class="preview-meta" id="setup-preview-meta">1×4 · Xanh trời</span>
+              </div>
+              <div class="preview-stage">
+                <canvas id="setup-preview-canvas" class="preview-canvas" aria-label="Bản xem trước khung photobooth"></canvas>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LIVE SHOOTING BOOTH -->
+      <section id="view-shoot" class="view" aria-labelledby="shoot-heading">
+        <div class="booth-layout">
+          <div class="booth-main">
+            <div class="booth-topbar">
+              <h2 id="shoot-heading">Chụp ảnh</h2>
+
+              <!-- Capture Mode Switcher -->
+              <div class="mode-switch" role="tablist" aria-label="Nguồn ảnh">
+                <button type="button" class="mode-btn is-active" data-mode="camera" id="mode-camera-btn">
+                  Máy ảnh
+                </button>
+                <button type="button" class="mode-btn" data-mode="upload" id="mode-upload-btn">
+                  Tải ảnh lên
+                </button>
+                <button type="button" class="mode-btn" data-mode="demo" id="mode-demo-btn">
+                  Ảnh mẫu
+                </button>
+              </div>
+            </div>
+
+            <!-- Viewfinder -->
+            <div class="viewfinder-shell" id="viewfinder-shell">
+              <div class="viewfinder-hud-top">
+                <span class="hud-pill" id="hud-shot-counter">0 / 4</span>
+                <span class="hud-pill hud-filter" id="hud-filter-name">Haru</span>
+              </div>
+
+              <!-- Real Camera Video -->
+              <video id="camera-video" class="viewfinder-media is-mirrored" autoplay playsinline muted></video>
+
+              <!-- Demo Preview -->
+              <img id="demo-preview-img" class="viewfinder-media is-hidden" alt="Ảnh mẫu" />
+
+              <!-- Waiting for Camera Permission -->
+              <div id="camera-requesting" class="viewfinder-overlay is-hidden">
+                <div class="fallback-box">
+                  <div class="cam-pulse-icon" aria-hidden="true"></div>
+                  <p class="fallback-title">Đang mở máy ảnh...</p>
+                  <p class="fallback-desc">
+                    Bấm <strong>Cho phép (Allow)</strong> trên trình duyệt để bắt đầu chụp ảnh.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Camera Permission Needed / Error -->
+              <div id="camera-fallback" class="viewfinder-overlay is-hidden">
+                <div class="fallback-box">
+                  <p class="fallback-title" id="camera-error-title">Cần quyền truy cập máy ảnh</p>
+                  <p class="fallback-desc" id="camera-error-desc">
+                    Cho phép trình duyệt dùng máy ảnh để chụp trực tiếp.
+                  </p>
+                  <div class="fallback-actions">
+                    <button type="button" class="btn-primary" id="retry-camera-btn">Cho phép mở máy ảnh</button>
+                  </div>
+                  <div class="fallback-secondary-links">
+                    <button type="button" class="link-light" id="switch-to-upload-btn">Tải ảnh từ máy</button>
+                    <span aria-hidden="true">·</span>
+                    <button type="button" class="link-light" id="switch-to-demo-btn">Dùng thử với ảnh mẫu</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Upload Overlay -->
+              <div id="upload-overlay" class="viewfinder-overlay is-hidden">
+                <div class="upload-box">
+                  <p class="upload-title">Chọn ảnh từ thiết bị</p>
+                  <p class="upload-sub" id="upload-hint-text">Chọn tối đa 4 ảnh để ghép vào khung</p>
+                  <label class="btn-primary" for="photo-upload-input">
+                    Chọn ảnh
+                  </label>
+                  <input type="file" id="photo-upload-input" accept="image/*" multiple hidden />
+                </div>
+              </div>
+
+              <!-- Countdown -->
+              <div id="countdown-overlay" class="countdown-overlay is-hidden" aria-live="assertive">
+                <span id="countdown-number">3</span>
+              </div>
+
+              <!-- Screen Flash -->
+              <div id="shutter-flash" class="shutter-flash" aria-hidden="true"></div>
+            </div>
+
+            <!-- Shooting Controls -->
+            <div class="booth-controls">
+              <div class="booth-control-left">
+                <div class="timer-selector" role="group" aria-label="Hẹn giờ">
+                  <span class="control-mini-label">Hẹn giờ</span>
+                  <button type="button" class="mini-pill is-active" data-timer="3" id="timer-3s">3s</button>
+                  <button type="button" class="mini-pill" data-timer="5" id="timer-5s">5s</button>
+                  <button type="button" class="mini-pill" data-timer="0" id="timer-0s">Tắt</button>
+                </div>
+
+                <div class="utility-toggles">
+                  <button type="button" class="icon-toggle is-active" id="toggle-mirror-btn" aria-pressed="true">
+                    Lật gương
+                  </button>
+                  <button type="button" class="icon-toggle is-active" id="toggle-sound-btn" aria-pressed="true">
+                    Âm thanh
+                  </button>
+                  <button type="button" class="icon-toggle" id="flip-camera-btn">
+                    Đổi cam
+                  </button>
+                </div>
+              </div>
+
+              <div class="shutter-cluster">
+                <button type="button" class="btn-shutter" id="auto-shoot-btn" aria-label="Bắt đầu chụp">
+                  <span class="shutter-ring">
+                    <span class="shutter-core"></span>
+                  </span>
+                  <span class="shutter-label" id="shutter-btn-label">Chụp 4 tấm</span>
+                </button>
+                <button type="button" class="btn-secondary" id="single-shoot-btn">
+                  Chụp 1 tấm
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Filter Switcher -->
+            <div class="booth-filter-row">
+              <span class="control-mini-label">Màu</span>
+              <div class="filter-strip compact" id="shoot-filter-options"></div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Captured Slots -->
+          <aside class="booth-sidebar" aria-label="Ảnh đã chụp">
+            <div class="sidebar-head">
+              <h3 id="sidebar-slots-title">Đã chụp 0 / 4</h3>
+              <button type="button" class="text-btn" id="clear-shots-btn">Xóa hết</button>
+            </div>
+
+            <div class="slots-list" id="captured-slots-list"></div>
+
+            <div class="sidebar-footer">
+              <button type="button" class="btn-primary btn-full" id="finish-shoot-btn" disabled>
+                Xem ảnh →
+              </button>
+              <button type="button" class="btn-secondary btn-full" id="back-to-setup-btn">
+                ← Đổi khung
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RESULT, CUSTOMIZE & DOWNLOAD -->
+      <section id="view-result" class="view" aria-labelledby="result-heading">
+        <div class="result-layout">
+          <div class="result-stage-col">
+            <div class="result-stage-card">
+              <div class="preview-card-head">
+                <span class="mono-label">ẢNH CỦA BẠN</span>
+                <span class="preview-meta" id="result-dimensions-meta">PNG</span>
+              </div>
+              <div class="result-canvas-wrap">
+                <canvas id="result-preview-canvas" class="result-canvas" aria-label="Ảnh photobooth hoàn chỉnh"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-tools-col">
+            <div class="panel-header compact-head">
+              <h2 id="result-heading">Tải ảnh về máy</h2>
+            </div>
+
+            <!-- Primary Download Box -->
+            <div class="download-card">
+              <button type="button" class="btn-primary btn-xl btn-full" id="download-png-btn">
+                ↓ Tải ảnh PNG
+              </button>
+
+              <label class="double-print-option is-hidden" id="double-print-wrap" for="double-print-toggle">
+                <input type="checkbox" id="double-print-toggle" />
+                <span>
+                  <strong>Xuất 2 dải song song</strong>
+                  <small>Khổ in 4×6, cắt đôi chia cho bạn</small>
+                </span>
+              </label>
+
+              <div class="secondary-export-row">
+                <button type="button" class="btn-secondary" id="share-photo-btn">Chia sẻ</button>
+                <button type="button" class="btn-secondary" id="retake-all-btn">Chụp lại mới</button>
+              </div>
+            </div>
+
+            <!-- Post-shoot Quick Frame Switcher -->
+            <div class="control-group compact">
+              <div class="control-label-row">
+                <h3>Đổi frame</h3>
+              </div>
+              <div class="frame-swatches-row" id="result-frame-swatches"></div>
+            </div>
+
+            <!-- Post-shoot Quick Filter Switcher -->
+            <div class="control-group compact">
+              <div class="control-label-row">
+                <h3>Đổi màu</h3>
+              </div>
+              <div class="filter-strip compact" id="result-filter-options"></div>
+            </div>
+
+            <!-- Caption & Date -->
+            <div class="control-group compact">
+              <div class="customizer-row no-top">
+                <label class="input-field" for="result-caption-input">
+                  <span>Chữ trên khung</span>
+                  <input type="text" id="result-caption-input" maxlength="28" placeholder="LUMI BOOTH" />
+                </label>
+                <label class="toggle-field" for="result-date-toggle">
+                  <input type="checkbox" id="result-date-toggle" checked />
+                  <span>Ngày chụp</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Retake individual shot -->
+            <div class="control-group compact">
+              <div class="control-label-row">
+                <h3>Chụp lại từng tấm</h3>
+              </div>
+              <div class="mini-thumbs-row" id="result-retake-thumbs"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="mobile-bottom-nav" aria-label="Điều hướng di động">
+      <button type="button" class="mobile-tab is-active" data-view="explore">
+        <span>Phong cách</span>
+      </button>
+      <button type="button" class="mobile-tab" data-view="setup">
+        <span>Khung</span>
+      </button>
+      <button type="button" class="mobile-tab" data-view="shoot">
+        <span>Chụp</span>
+      </button>
+      <button type="button" class="mobile-tab" data-view="result" id="mobile-nav-result" disabled>
+        <span>Tải ảnh</span>
+      </button>
+    </nav>
+
+    <!-- Celebration Modal on Download -->
+    <div id="celebrate-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="celebrate-title">
+      <div class="celebrate-card">
+        <button type="button" class="modal-close-btn" id="celebrate-close-x" aria-label="Đóng">×</button>
+        <div class="celebrate-badge" aria-hidden="true">✓</div>
+        <h2 id="celebrate-title">Đã lưu ảnh về máy!</h2>
+        <p class="celebrate-desc">Bộ ảnh photobooth của bạn đã tải xong. Khoe ngay với hội bạn thôi!</p>
+        <div class="celebrate-preview-wrap">
+          <img id="celebrate-thumb" alt="Ảnh vừa tải xuống" />
+        </div>
+        <div class="celebrate-actions">
+          <button type="button" class="btn-primary btn-full" id="celebrate-new-btn">Chụp bộ mới</button>
+          <button type="button" class="btn-secondary btn-full" id="celebrate-close-btn">Ở lại chỉnh thêm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Toast Notifications -->
+    <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="false"></div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
