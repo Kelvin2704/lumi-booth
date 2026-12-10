@@ -183,10 +183,13 @@
 
           <!-- Sticky Live Preview -->
           <aside class="preview-column" aria-label="Xem trước khung ảnh">
-            <div class="preview-card">
+            <div class="preview-card" id="setup-preview-card">
               <div class="preview-card-head">
                 <span class="mono-label">XEM TRƯỚC</span>
-                <span class="preview-meta" id="setup-preview-meta">1×4 · Xanh trời</span>
+                <div class="preview-head-right">
+                  <span class="preview-meta" id="setup-preview-meta">1×4 · Xanh trời</span>
+                  <button type="button" class="preview-expand-btn" id="setup-preview-expand" aria-expanded="false">Phóng to</button>
+                </div>
               </div>
               <div class="preview-stage">
                 <canvas id="setup-preview-canvas" class="preview-canvas" aria-label="Bản xem trước khung photobooth"></canvas>
@@ -348,10 +351,13 @@
       <section id="view-result" class="view" aria-labelledby="result-heading">
         <div class="result-layout">
           <div class="result-stage-col">
-            <div class="result-stage-card">
+            <div class="result-stage-card" id="result-stage-card">
               <div class="preview-card-head">
                 <span class="mono-label">ẢNH CỦA BẠN</span>
-                <span class="preview-meta" id="result-dimensions-meta">PNG</span>
+                <div class="preview-head-right">
+                  <span class="preview-meta" id="result-dimensions-meta">PNG</span>
+                  <button type="button" class="preview-expand-btn" id="result-preview-expand" aria-expanded="false">Phóng to</button>
+                </div>
               </div>
               <div class="result-canvas-wrap">
                 <canvas id="result-preview-canvas" class="result-canvas" aria-label="Ảnh photobooth hoàn chỉnh"></canvas>
@@ -426,21 +432,11 @@
       </section>
     </main>
 
-    <!-- Mobile Bottom Tab Bar -->
-    <nav class="mobile-bottom-nav" aria-label="Điều hướng di động">
-      <button type="button" class="mobile-tab is-active" data-view="explore">
-        <span>Phong cách</span>
-      </button>
-      <button type="button" class="mobile-tab" data-view="setup">
-        <span>Khung</span>
-      </button>
-      <button type="button" class="mobile-tab" data-view="shoot">
-        <span>Chụp</span>
-      </button>
-      <button type="button" class="mobile-tab" data-view="result" id="mobile-nav-result" disabled>
-        <span>Tải ảnh</span>
-      </button>
-    </nav>
+    <!-- Mobile Sticky Action Footer (Steps live in top header; primary actions pinned at bottom) -->
+    <div id="mobile-sticky-footer" class="mobile-sticky-footer is-hidden" role="region" aria-label="Thao tác bước hiện tại">
+      <button type="button" class="btn-secondary" id="mobile-footer-secondary">← Quay lại</button>
+      <button type="button" class="btn-primary" id="mobile-footer-primary">Tiếp tục →</button>
+    </div>
 
     <!-- Celebration Modal on Download -->
     <div id="celebrate-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="celebrate-title">

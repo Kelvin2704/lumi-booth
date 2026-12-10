@@ -380,6 +380,7 @@ a {
   max-width: 1220px;
   margin: 0 auto;
   padding: 30px 24px 76px;
+  overflow-x: clip;
 }
 
 .view {
@@ -1099,10 +1100,32 @@ a {
   padding: 0 4px;
 }
 
+.preview-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .preview-meta {
   font-size: 12px;
   font-weight: 600;
   color: var(--secondary-muted);
+}
+
+.preview-expand-btn {
+  display: none;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-paper);
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+  transition: background-color var(--dur-btn) var(--ease-smooth), color var(--dur-btn) var(--ease-smooth);
+}
+
+.preview-expand-btn:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .preview-stage {
@@ -1928,42 +1951,37 @@ a {
 }
 
 /* ==========================================================================
-   Mobile Bottom Navigation & Toast
+   Mobile Sticky Action Footer & Toast
    ========================================================================== */
 
-.mobile-bottom-nav {
+.mobile-sticky-footer {
   display: none;
   position: fixed;
-  bottom: 12px;
-  left: 14px;
-  right: 14px;
+  bottom: 0;
+  left: 0;
+  right: 0;
   z-index: 45;
   background: rgba(255, 253, 249, 0.94);
-  backdrop-filter: blur(14px);
-  border-radius: var(--radius-pill);
-  box-shadow: 0 6px 20px rgba(38, 28, 21, 0.08);
-  padding: 6px;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-}
-
-.mobile-tab {
-  display: flex;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 -2px 14px rgba(38, 28, 21, 0.055);
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  grid-template-columns: auto 1fr;
+  gap: 10px;
   align-items: center;
-  justify-content: center;
-  padding: 10px 6px;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--ink-muted);
-  font-size: 12px;
-  font-weight: 700;
-  transition: background-color var(--dur-btn) var(--ease-smooth), color var(--dur-btn) var(--ease-smooth);
 }
 
-.mobile-tab.is-active {
-  background: var(--primary);
-  color: #FFFFFF;
-  box-shadow: var(--shadow-primary);
+.mobile-sticky-footer .btn-secondary {
+  background: var(--bg-paper);
+  box-shadow: none;
+  padding: 12px 16px;
+  font-size: 13.5px;
+}
+
+.mobile-sticky-footer .btn-primary {
+  width: 100%;
+  padding: 12px 18px;
+  font-size: 14px;
 }
 
 .toast-container {
@@ -2102,48 +2120,233 @@ a {
   .workspace-grid,
   .booth-layout,
   .result-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
   }
 
+  .controls-column,
+  .preview-column,
+  .booth-main,
+  .booth-sidebar,
+  .result-stage-col,
+  .result-tools-col,
+  .control-group {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Keep Live Preview sticky at top on tablet & mobile so users see edits immediately without scrolling back up */
   .preview-column,
   .result-stage-col {
-    position: static;
+    position: sticky;
+    top: 76px;
+    z-index: 25;
     order: -1;
   }
 
-  .preview-stage {
-    min-height: 260px;
+  .preview-expand-btn {
+    display: inline-flex;
+    align-items: center;
   }
 
-  .preview-canvas {
-    max-height: 340px;
+  .preview-card,
+  .result-stage-card {
+    padding: 12px 14px;
+    border-radius: 24px;
+    background: rgba(255, 253, 249, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 4px 16px rgba(38, 28, 21, 0.065), 0 1px 3px rgba(38, 28, 21, 0.03);
+  }
+
+  .preview-card-head {
+    margin-bottom: 8px;
+  }
+
+  .preview-stage,
+  .result-canvas-wrap {
+    min-height: 0;
+    height: 196px;
+    padding: 10px;
+    border-radius: 18px;
+    transition: height 340ms var(--ease-smooth);
+  }
+
+  .preview-canvas,
+  .result-canvas {
+    max-height: 176px;
+    cursor: pointer;
+    transition: max-height 340ms var(--ease-smooth);
+  }
+
+  .preview-card.is-expanded .preview-stage,
+  .result-stage-card.is-expanded .result-canvas-wrap {
+    height: min(440px, 54dvh);
+    padding: 14px;
+  }
+
+  .preview-card.is-expanded .preview-canvas,
+  .result-stage-card.is-expanded .result-canvas {
+    max-height: min(410px, 50dvh);
   }
 }
 
 @media (max-width: 720px) {
   .topbar-inner {
-    padding: 10px 16px;
+    padding: 8px 14px 10px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
-  .step-nav,
-  .topbar-actions {
+  .brand {
+    gap: 9px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 12px;
+  }
+
+  .brand-lens {
+    width: 13px;
+    height: 13px;
+    box-shadow: inset 0 0 0 3px var(--ink-primary);
+  }
+
+  .brand-name {
+    font-size: 14px;
+  }
+
+  .brand-sub {
     display: none;
   }
 
-  .mobile-bottom-nav {
+  .topbar-actions .btn-sm {
+    padding: 6px 13px;
+    font-size: 12px;
+  }
+
+  /* Keep the 4 steps cleanly pinned inside the top header on mobile */
+  .step-nav {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 4px;
+    gap: 3px;
+  }
+
+  .step-tab {
+    justify-content: center;
+    padding: 7px 4px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .step-index {
+    display: none;
+  }
+
+  /* Sit sticky preview cleanly beneath the 2-row compact mobile header */
+  .preview-column,
+  .result-stage-col {
+    top: 100px;
+  }
+
+  .preview-stage,
+  .result-canvas-wrap {
+    height: 170px;
+  }
+
+  .preview-canvas,
+  .result-canvas {
+    max-height: 152px;
+  }
+
+  /* Show contextual Sticky Action Footer on mobile */
+  .mobile-sticky-footer {
     display: grid;
   }
 
+  /* Hide duplicate inline bottom action bars on mobile (moved into sticky footer) */
+  .action-bar-inline,
+  .sidebar-footer {
+    display: none;
+  }
+
   .main-content {
-    padding: 18px 16px 104px;
+    padding: 12px 14px 104px;
+  }
+
+  .panel-header {
+    margin-bottom: 12px;
+  }
+
+  .panel-header h2 {
+    font-size: 20px;
+  }
+
+  .control-group {
+    padding: 14px;
+    border-radius: 24px;
+    margin-bottom: 14px;
+  }
+
+  /* Single compact horizontal row for the 5 layouts right beneath sticky preview */
+  .layout-grid {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .layout-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .layout-option {
+    flex: 0 0 auto;
+    min-width: 132px;
+    padding: 10px 12px;
+    border-radius: 18px;
+    scroll-snap-align: start;
+  }
+
+  .layout-diagram {
+    width: 28px;
+    height: 40px;
+    padding: 4px;
+  }
+
+  /* Compact 3-column frame grid on mobile so many frames stay visible below sticky preview */
+  .frame-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .frame-option {
+    padding: 7px;
+    border-radius: 16px;
+    gap: 5px;
+  }
+
+  .frame-swatch {
+    height: 36px;
+    border-radius: 11px;
+  }
+
+  .frame-name {
+    font-size: 11.5px;
   }
 
   .styles-grid {
     grid-template-columns: 1fr;
-  }
-
-  .frame-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .hero-stats {
@@ -2177,7 +2380,7 @@ a {
   }
 
   .toast-container {
-    top: 14px;
+    top: 12px;
     right: auto;
     left: 50%;
     transform: translateX(-50%);

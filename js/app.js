@@ -126,6 +126,10 @@ async function switchView(nextView, { celebrate = false } = {}) {
   });
 
   updateResultTabState();
+  syncMobileStickyFooter();
+  // Collapse expanded mobile previews cleanly when switching views
+  setPreviewExpanded(els.setupPreviewCard, els.setupPreviewExpand, false);
+  setPreviewExpanded(els.resultStageCard, els.resultPreviewExpand, false);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   if (nextView === 'setup') {
@@ -149,10 +153,44 @@ async function switchView(nextView, { celebrate = false } = {}) {
   }
 }
 
+function setPreviewExpanded(cardEl, btnEl, expanded) {
+  if (!cardEl || !btnEl) return;
+  cardEl.classList.toggle('is-expanded', expanded);
+  btnEl.textContent = expanded ? 'Thu gọn' : 'Phóng to';
+  btnEl.setAttribute('aria-expanded', String(expanded));
+}
+
+function syncMobileStickyFooter() {
+  if (!els.mobileStickyFooter) return;
+  const v = state.view;
+
+  if (v === 'explore') {
+    els.mobileStickyFooter.classList.add('is-hidden');
+    return;
+  }
+
+  els.mobileStickyFooter.classList.remove('is-hidden');
+  els.mobileFooterPrimary.disabled = false;
+
+  if (v === 'setup') {
+    els.mobileFooterSecondary.textContent = '← Quay lại';
+    els.mobileFooterPrimary.textContent = 'Mở máy ảnh & chụp →';
+  } else if (v === 'shoot') {
+    els.mobileFooterSecondary.textContent = '← Đổi khung';
+    els.mobileFooterPrimary.textContent = 'Xem ảnh →';
+    els.mobileFooterPrimary.disabled = filledCount() === 0;
+  } else if (v === 'result') {
+    els.mobileFooterSecondary.textContent = 'Chụp mới';
+    els.mobileFooterPrimary.textContent = '↓ Tải ảnh PNG';
+  }
+}
+
 function updateResultTabState() {
   const ready = filledCount() > 0;
   els.navResult.disabled = !ready;
-  els.mobileNavResult.disabled = !ready;
+  if (state.view === 'shoot' && els.mobileFooterPrimary) {
+    els.mobileFooterPrimary.disabled = !ready;
+  }
 }
 
 /* ==========================================================================
@@ -911,10 +949,11 @@ async function handleSharePhoto() {
 function cacheElements() {
   const ids = [
     'brand-home-link', 'quick-start-btn', 'nav-explore', 'nav-setup', 'nav-shoot', 'nav-result',
-    'mobile-nav-result', 'hero-start-booth', 'hero-strip-left', 'hero-strip-main',
+    'hero-start-booth', 'hero-strip-left', 'hero-strip-main',
     'hero-strip-right', 'styles-grid', 'selected-layout-badge', 'layout-options',
     'frame-category-pills', 'frame-options', 'setup-filter-options', 'setup-caption-input',
-    'setup-date-toggle', 'setup-preview-meta', 'setup-preview-canvas', 'back-to-explore-btn',
+    'setup-date-toggle', 'setup-preview-card', 'setup-preview-expand', 'setup-preview-meta',
+    'setup-preview-canvas', 'back-to-explore-btn',
     'proceed-to-shoot-btn', 'camera-video', 'demo-preview-img', 'camera-requesting',
     'upload-overlay', 'upload-hint-text', 'photo-upload-input', 'camera-fallback',
     'camera-error-title', 'camera-error-desc', 'retry-camera-btn', 'switch-to-demo-btn',
@@ -922,10 +961,12 @@ function cacheElements() {
     'hud-shot-counter', 'hud-filter-name', 'toggle-mirror-btn', 'toggle-sound-btn',
     'flip-camera-btn', 'auto-shoot-btn', 'shutter-btn-label', 'single-shoot-btn',
     'shoot-filter-options', 'sidebar-slots-title', 'captured-slots-list', 'clear-shots-btn',
-    'finish-shoot-btn', 'back-to-setup-btn', 'result-preview-canvas',
+    'finish-shoot-btn', 'back-to-setup-btn', 'result-stage-card', 'result-preview-expand',
+    'result-preview-canvas',
     'result-dimensions-meta', 'download-png-btn', 'double-print-wrap', 'double-print-toggle',
     'share-photo-btn', 'retake-all-btn', 'result-frame-swatches', 'result-filter-options',
     'result-caption-input', 'result-date-toggle', 'result-retake-thumbs',
+    'mobile-sticky-footer', 'mobile-footer-secondary', 'mobile-footer-primary',
     'celebrate-modal', 'celebrate-thumb', 'celebrate-close-x', 'celebrate-close-btn',
     'celebrate-new-btn', 'toast-container'
   ];
@@ -939,6 +980,43 @@ function cacheElements() {
 function bindEvents() {
   document.querySelectorAll('[data-view]').forEach((btn) => {
     btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  // Mobile sticky preview expand/collapse toggles (button or tapping preview canvas)
+  const toggleSetupExpand = () => {
+    const next = !els.setupPreviewCard.classList.contains('is-expanded');
+    setPreviewExpanded(els.setupPreviewCard, els.setupPreviewExpand, next);
+  };
+  const toggleResultExpand = () => {
+    const next = !els.resultStageCard.classList.contains('is-expanded');
+    setPreviewExpanded(els.resultStageCard, els.resultPreviewExpand, next);
+  };
+
+  els.setupPreviewExpand.addEventListener('click', toggleSetupExpand);
+  els.setupPreviewCanvas.addEventListener('click', () => {
+    if (window.innerWidth <= 1024) toggleSetupExpand();
+  });
+
+  els.resultPreviewExpand.addEventListener('click', toggleResultExpand);
+  els.resultPreviewCanvas.addEventListener('click', () => {
+    if (window.innerWidth <= 1024) toggleResultExpand();
+  });
+
+  // Contextual Mobile Sticky Action Footer
+  els.mobileFooterSecondary.addEventListener('click', () => {
+    if (state.view === 'setup') switchView('explore');
+    else if (state.view === 'shoot') switchView('setup');
+    else if (state.view === 'result') {
+      state.photos = new Array(getLayout().count).fill(null);
+      state.retakeIndex = null;
+      switchView('shoot');
+    }
+  });
+
+  els.mobileFooterPrimary.addEventListener('click', () => {
+    if (state.view === 'setup') switchView('shoot');
+    else if (state.view === 'shoot') switchView('result', { celebrate: true });
+    else if (state.view === 'result') handleDownloadPNG();
   });
 
   els.brandHomeLink.addEventListener('click', (e) => {
