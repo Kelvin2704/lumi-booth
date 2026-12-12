@@ -362,9 +362,7 @@ function renderFrameOptions() {
           role="radio"
           aria-checked="${selected}"
         >
-          <div class="frame-swatch" style="background: ${f.swatch}; border-color: ${f.swatchBorder};">
-            <span class="frame-swatch-tag">${f.styleTag}</span>
-          </div>
+          <div class="frame-swatch" style="background: ${f.swatch};"></div>
           <span class="frame-name">${f.name}</span>
         </button>
       `;

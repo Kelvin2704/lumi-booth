@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lumi-booth-v4';
+const CACHE_NAME = 'lumi-booth-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
